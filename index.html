@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Music</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #0f0f0f;
+      color: #e8e8e8;
+      min-height: 100vh;
+    }
+
+    header {
+      padding: 48px 32px 24px;
+      border-bottom: 1px solid #222;
+    }
+
+    header h1 {
+      font-size: 2.4rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    header p {
+      color: #888;
+      margin-top: 6px;
+      font-size: 0.95rem;
+    }
+
+    .controls {
+      display: flex;
+      gap: 12px;
+      padding: 20px 32px;
+      align-items: center;
+      flex-wrap: wrap;
+      border-bottom: 1px solid #1a1a1a;
+    }
+
+    .controls input[type="text"] {
+      flex: 1;
+      min-width: 200px;
+      padding: 9px 14px;
+      background: #1c1c1c;
+      border: 1px solid #2e2e2e;
+      border-radius: 8px;
+      color: #e8e8e8;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .controls input[type="text"]:focus { border-color: #555; }
+
+    .controls select {
+      padding: 9px 14px;
+      background: #1c1c1c;
+      border: 1px solid #2e2e2e;
+      border-radius: 8px;
+      color: #e8e8e8;
+      font-size: 0.9rem;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .btn {
+      padding: 9px 18px;
+      border-radius: 8px;
+      border: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s, background 0.15s;
+    }
+
+    .btn:hover { opacity: 0.85; }
+
+    .btn-primary {
+      background: #e8e8e8;
+      color: #0f0f0f;
+    }
+
+    .btn-ghost {
+      background: #1c1c1c;
+      color: #e8e8e8;
+      border: 1px solid #2e2e2e;
+    }
+
+    .stats {
+      padding: 12px 32px;
+      font-size: 0.82rem;
+      color: #555;
+    }
+
+    /* Track list */
+    .track-list {
+      padding: 0 32px 48px;
+    }
+
+    .track-header {
+      display: grid;
+      grid-template-columns: 36px 1fr 1fr 120px 70px 36px;
+      gap: 12px;
+      padding: 8px 12px;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #555;
+      border-bottom: 1px solid #1a1a1a;
+      margin-bottom: 4px;
+    }
+
+    .track-item {
+      display: grid;
+      grid-template-columns: 36px 1fr 1fr 120px 70px 36px;
+      gap: 12px;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: 8px;
+      transition: background 0.15s;
+      cursor: default;
+    }
+
+    .track-item:hover { background: #191919; }
+
+    .track-num {
+      color: #555;
+      font-size: 0.85rem;
+      text-align: center;
+    }
+
+    .track-title { font-weight: 500; font-size: 0.92rem; }
+
+    .track-artist { color: #888; font-size: 0.88rem; }
+
+    .track-album { color: #666; font-size: 0.85rem; }
+
+    .track-year { color: #555; font-size: 0.85rem; }
+
+    .track-genre {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      background: #1e1e1e;
+      color: #888;
+      border: 1px solid #2a2a2a;
+    }
+
+    .track-delete {
+      background: none;
+      border: none;
+      color: #444;
+      font-size: 1rem;
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 4px;
+      transition: color 0.15s;
+      opacity: 0;
+    }
+
+    .track-item:hover .track-delete { opacity: 1; }
+    .track-delete:hover { color: #e05c5c; }
+
+    .empty {
+      text-align: center;
+      padding: 80px 32px;
+      color: #444;
+    }
+
+    .empty p { margin-top: 8px; font-size: 0.9rem; }
+
+    /* Modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-overlay.open { display: flex; }
+
+    .modal {
+      background: #1a1a1a;
+      border: 1px solid #2e2e2e;
+      border-radius: 14px;
+      padding: 32px;
+      width: 100%;
+      max-width: 460px;
+      margin: 16px;
+    }
+
+    .modal h2 { font-size: 1.2rem; margin-bottom: 24px; }
+
+    .field { margin-bottom: 16px; }
+
+    .field label {
+      display: block;
+      font-size: 0.8rem;
+      color: #888;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .field input, .field select {
+      width: 100%;
+      padding: 10px 14px;
+      background: #111;
+      border: 1px solid #2e2e2e;
+      border-radius: 8px;
+      color: #e8e8e8;
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .field input:focus, .field select:focus { border-color: #555; }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 24px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>My Music</h1>
+  <p>Your personal music collection</p>
+</header>
+
+<div class="controls">
+  <input type="text" id="search" placeholder="Search by title, artist, or album..." />
+  <select id="filterGenre">
+    <option value="">All genres</option>
+  </select>
+  <select id="sortBy">
+    <option value="title">Sort: Title</option>
+    <option value="artist">Sort: Artist</option>
+    <option value="year">Sort: Year</option>
+    <option value="album">Sort: Album</option>
+  </select>
+  <button class="btn btn-primary" onclick="openModal()">+ Add Track</button>
+</div>
+
+<div class="stats" id="stats"></div>
+
+<div class="track-list">
+  <div class="track-header">
+    <span>#</span>
+    <span>Title</span>
+    <span>Artist</span>
+    <span>Album</span>
+    <span>Year</span>
+    <span></span>
+  </div>
+  <div id="trackContainer"></div>
+</div>
+
+<!-- Add Track Modal -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <h2>Add Track</h2>
+    <div class="field">
+      <label>Title *</label>
+      <input type="text" id="inputTitle" placeholder="Song title" />
+    </div>
+    <div class="field">
+      <label>Artist *</label>
+      <input type="text" id="inputArtist" placeholder="Artist name" />
+    </div>
+    <div class="field">
+      <label>Album</label>
+      <input type="text" id="inputAlbum" placeholder="Album name" />
+    </div>
+    <div class="field">
+      <label>Year</label>
+      <input type="number" id="inputYear" placeholder="e.g. 2024" min="1900" max="2099" />
+    </div>
+    <div class="field">
+      <label>Genre</label>
+      <input type="text" id="inputGenre" placeholder="e.g. Hip-Hop, Jazz, Rock..." />
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="addTrack()">Add</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = 'my_music_tracks';
+
+  const SAMPLE = [
+    { id: 1, title: "Kind of Blue", artist: "Miles Davis", album: "Kind of Blue", year: 1959, genre: "Jazz" },
+    { id: 2, title: "Bohemian Rhapsody", artist: "Queen", album: "A Night at the Opera", year: 1975, genre: "Rock" },
+    { id: 3, title: "Lose Yourself", artist: "Eminem", album: "8 Mile", year: 2002, genre: "Hip-Hop" },
+    { id: 4, title: "Billie Jean", artist: "Michael Jackson", album: "Thriller", year: 1982, genre: "Pop" },
+    { id: 5, title: "Smells Like Teen Spirit", artist: "Nirvana", album: "Nevermind", year: 1991, genre: "Grunge" },
+  ];
+
+  let tracks = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') ?? SAMPLE;
+  let nextId = Math.max(0, ...tracks.map(t => t.id)) + 1;
+
+  function save() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(tracks));
+  }
+
+  function render() {
+    const query = document.getElementById('search').value.toLowerCase();
+    const genre = document.getElementById('filterGenre').value;
+    const sortBy = document.getElementById('sortBy').value;
+
+    let filtered = tracks.filter(t => {
+      const matchesQuery = !query ||
+        t.title.toLowerCase().includes(query) ||
+        t.artist.toLowerCase().includes(query) ||
+        (t.album || '').toLowerCase().includes(query);
+      const matchesGenre = !genre || t.genre === genre;
+      return matchesQuery && matchesGenre;
+    });
+
+    filtered.sort((a, b) => {
+      const va = (a[sortBy] || '').toString().toLowerCase();
+      const vb = (b[sortBy] || '').toString().toLowerCase();
+      return va < vb ? -1 : va > vb ? 1 : 0;
+    });
+
+    const container = document.getElementById('trackContainer');
+
+    if (filtered.length === 0) {
+      container.innerHTML = `<div class="empty"><div style="font-size:2rem">♪</div><p>${tracks.length === 0 ? 'No tracks yet. Add your first one!' : 'No results found.'}</p></div>`;
+    } else {
+      container.innerHTML = filtered.map((t, i) => `
+        <div class="track-item">
+          <span class="track-num">${i + 1}</span>
+          <span class="track-title">${esc(t.title)}</span>
+          <span class="track-artist">${esc(t.artist)}</span>
+          <span class="track-album">${esc(t.album || '—')}</span>
+          <span class="track-year">${t.year || '—'}</span>
+          <button class="track-delete" onclick="deleteTrack(${t.id})" title="Remove">✕</button>
+        </div>
+      `).join('');
+    }
+
+    // Update genre filter
+    const genres = [...new Set(tracks.map(t => t.genre).filter(Boolean))].sort();
+    const genreSelect = document.getElementById('filterGenre');
+    const current = genreSelect.value;
+    genreSelect.innerHTML = '<option value="">All genres</option>' +
+      genres.map(g => `<option value="${esc(g)}" ${g === current ? 'selected' : ''}>${esc(g)}</option>`).join('');
+
+    document.getElementById('stats').textContent =
+      `${filtered.length} of ${tracks.length} track${tracks.length !== 1 ? 's' : ''}`;
+  }
+
+  function deleteTrack(id) {
+    tracks = tracks.filter(t => t.id !== id);
+    save();
+    render();
+  }
+
+  function openModal() {
+    document.getElementById('modalOverlay').classList.add('open');
+    document.getElementById('inputTitle').focus();
+  }
+
+  function closeModal() {
+    document.getElementById('modalOverlay').classList.remove('open');
+    ['inputTitle','inputArtist','inputAlbum','inputYear','inputGenre'].forEach(id => {
+      document.getElementById(id).value = '';
+    });
+  }
+
+  function addTrack() {
+    const title = document.getElementById('inputTitle').value.trim();
+    const artist = document.getElementById('inputArtist').value.trim();
+    if (!title || !artist) {
+      alert('Title and Artist are required.');
+      return;
+    }
+    tracks.push({
+      id: nextId++,
+      title,
+      artist,
+      album: document.getElementById('inputAlbum').value.trim(),
+      year: parseInt(document.getElementById('inputYear').value) || null,
+      genre: document.getElementById('inputGenre').value.trim(),
+    });
+    save();
+    closeModal();
+    render();
+  }
+
+  function esc(str) {
+    return String(str)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  // Event listeners
+  document.getElementById('search').addEventListener('input', render);
+  document.getElementById('filterGenre').addEventListener('change', render);
+  document.getElementById('sortBy').addEventListener('change', render);
+
+  document.getElementById('modalOverlay').addEventListener('click', e => {
+    if (e.target === document.getElementById('modalOverlay')) closeModal();
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeModal();
+  });
+
+  render();
+</script>
+</body>
+</html>
