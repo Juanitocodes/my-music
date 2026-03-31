@@ -1,14 +1,14 @@
 import { neon } from "@neondatabase/serverless";
 import { NextResponse } from "next/server";
 
-const sql = neon(process.env.DATABASE_URL!);
-
 export async function GET() {
+  const sql = neon(process.env.DATABASE_URL!);
   const tracks = await sql`SELECT * FROM tracks ORDER BY created_at DESC`;
   return NextResponse.json(tracks);
 }
 
 export async function POST(req: Request) {
+  const sql = neon(process.env.DATABASE_URL!);
   const { title, artist, album, year, genre } = await req.json();
 
   if (!title?.trim() || !artist?.trim()) {
